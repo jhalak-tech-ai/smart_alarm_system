@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Time Manager v6.0</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar glass">
+    <div class="brand">
+      <span class="brand-icon">⏰</span>
+      <div><h1>SMART TIME</h1><small>v6.0 AI</small></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">🏠 Dashboard</button>
+      <button class="nav-btn" data-view="alarms">🔔 Alarms</button>
+      <button class="nav-btn" data-view="calendar">📅 Calendar</button>
+      <button class="nav-btn" data-view="meetings">🎥 Meetings</button>
+      <button class="nav-btn" data-view="tasks">✅ Tasks</button>
+      <button class="nav-btn" data-view="planner">🤖 AI Planner</button>
+      <button class="nav-btn" data-view="pomodoro">🍅 Pomodoro</button>
+      <button class="nav-btn" data-view="analytics">📊 Analytics</button>
+      <button class="nav-btn" data-view="settings">⚙️ Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="themeToggle" class="icon-btn" title="Dark/Light">🌙</button>
+      <button id="voiceBtn" class="icon-btn" title="Voice">🎤</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <header class="topbar glass">
+        <div><h2 id="greeting">Hello!</h2><p id="dateLine" class="muted">—</p></div>
+        <div><button id="audioEnableBtn" class="pill-btn accent">🔊 Enable Audio</button></div>
+      </header>
+
+      <div class="hero glass">
+        <div class="hero-toolbar">
+          <button id="fullscreenBtn" class="pill-btn">⛶ Full Screen</button>
+          <div class="theme-picker">
+            <span class="theme-label">Clock theme:</span>
+            <button class="theme-dot" data-ctheme="default"></button>
+            <button class="theme-dot" data-ctheme="neon"></button>
+            <button class="theme-dot" data-ctheme="sunset"></button>
+            <button class="theme-dot" data-ctheme="forest"></button>
+            <button class="theme-dot" data-ctheme="ocean"></button>
+            <button class="theme-dot" data-ctheme="mono"></button>
+          </div>
+        </div>
+        <div id="clock" class="clock">00:00:00</div>
+        <div class="clock-row"><button id="formatToggle" class="pill-btn">24-HOUR</button></div>
+        <div class="tz-section">
+          <div class="tz-header">
+            <h3>🌍 World Clocks</h3>
+            <div class="tz-add">
+              <select id="tzSelect"><option value="">— Add —</option></select>
+              <button id="tzAddBtn" class="pill-btn accent">+</button>
+            </div>
+          </div>
+          <div id="tzList" class="tz-list"><p class="empty">None yet.</p></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi glass"><span class="kpi-label">Next Alarm</span><span class="kpi-value" id="kpiNextAlarm">—</span></div>
+        <div class="kpi glass"><span class="kpi-label">Next Meeting</span><span class="kpi-value" id="kpiNextMeeting">—</span></div>
+        <div class="kpi glass"><span class="kpi-label">Active Alarms</span><span class="kpi-value" id="kpiActiveAlarms">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Today's Events</span><span class="kpi-value" id="kpiTodayEvents">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Pending Tasks</span><span class="kpi-value" id="kpiPendingTasks">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Productivity</span><span class="kpi-value" id="kpiProductivity">0%</span></div>
+      </div>
+
+      <div class="grid">
+        <section class="card glass"><h3>📌 Today's Schedule</h3>
+          <div id="todaySchedule" class="item-list"><p class="empty">Nothing yet.</p></div></section>
+        <section class="card glass"><h3>🔥 Top Pending Tasks</h3>
+          <div id="dashboardTasks" class="item-list"><p class="empty">No pending tasks.</p></div></section>
+      </div>
+    </section>
+
+    <!-- ALARMS -->
+    <section class="view" id="view-alarms">
+      <h2 class="view-title">🔔 Alarm Management</h2>
+      <section class="card glass">
+        <form id="alarmForm" class="form">
+          <div class="form-row">
+            <div class="field"><label>Time (24h)</label><input type="time" id="alarmTime" required></div>
+            <div class="field"><label>Title</label><input type="text" id="alarmTitle" placeholder="Wake up!" maxlength="100"></div>
+          </div>
+          <div class="form-row">
+            <div class="field full">
+              <label>Repeat Days</label>
+              <div class="days-picker" id="daysPicker">
+                <button type="button" data-day="0">Sun</button>
+                <button type="button" data-day="1">Mon</button>
+                <button type="button" data-day="2">Tue</button>
+                <button type="button" data-day="3">Wed</button>
+                <button type="button" data-day="4">Thu</button>
+                <button type="button" data-day="5">Fri</button>
+                <button type="button" data-day="6">Sat</button>
+              </div>
+              <label class="checkbox-label"><input type="checkbox" id="alarmRecurring"> Recurring alarm</label>
+              <label class="checkbox-label"><input type="checkbox" id="alarmGradual" checked> Gradual volume increase</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Sound</label>
+              <select id="alarmSound">
+                <option value="beep">Beep</option>
+                <option value="classic">Classic</option>
+                <option value="digital">Digital</option>
+                <option value="chime">Chime</option>
+              </select></div>
+            <div class="field"><label>Volume</label>
+              <input type="range" id="alarmVolume" min="0" max="1" step="0.05" value="0.8"></div>
+            <button type="button" id="previewSoundBtn" class="pill-btn">Preview</button>
+          </div>
+          <button type="submit" class="btn-primary">➕ Set Alarm</button>
+        </form>
+        <div class="list-header"><h3>All Alarms</h3></div>
+        <div id="alarmList" class="item-list"><p class="empty">No alarms set.</p></div>
+      </section>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="view" id="view-calendar">
+      <h2 class="view-title">📅 Smart Calendar</h2>
+      <section class="card glass">
+        <div class="card-header">
+          <div class="cal-nav">
+            <button id="prevPeriod" class="icon-btn">‹</button>
+            <span id="monthLabel">—</span>
+            <button id="nextPeriod" class="icon-btn">›</button>
+          </div>
+          <div class="cal-view-tabs">
+            <button class="pill-btn cal-tab active" data-cal="month">Month</button>
+            <button class="pill-btn cal-tab" data-cal="week">Week</button>
+            <button class="pill-btn cal-tab" data-cal="day">Day</button>
+            <button id="exportIcsBtn" class="pill-btn">📥 Export .ics</button>
+          </div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="weekView" class="week-view hidden"></div>
+        <div id="dayView" class="day-view hidden"></div>
+        <div class="event-section">
+          <h3>Events — <span id="selectedDateLabel">—</span></h3>
+          <form id="eventForm" class="form compact">
+            <div class="form-row">
+              <input type="text" id="eventTitle" placeholder="Event title" required maxlength="120">
+              <input type="time" id="eventTime">
+              <input type="color" id="eventColor" value="#06b6d4" title="Color">
+            </div>
+            <div class="form-row">
+              <input type="text" id="eventDesc" placeholder="Description" maxlength="500">
+              <button type="submit" class="btn-primary small">Add</button>
+            </div>
+          </form>
+          <div id="eventList" class="item-list small"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- MEETINGS -->
+    <section class="view" id="view-meetings">
+      <h2 class="view-title">🎥 Google Meet</h2>
+      <section class="card glass">
+        <form id="meetingForm" class="form">
+          <div class="form-row"><div class="field full"><label>Title</label>
+            <input type="text" id="meetingTitle" placeholder="Team Standup" required maxlength="120"></div></div>
+          <div class="form-row"><div class="field full"><label>Description</label>
+            <input type="text" id="meetingDesc" placeholder="Agenda" maxlength="300"></div></div>
+          <div class="form-row"><div class="field full"><label>Google Meet URL</label>
+            <input type="url" id="meetingUrl" placeholder="https://meet.google.com/abc-defg-hij" required></div></div>
+          <div class="form-row">
+            <div class="field"><label>Date</label><input type="date" id="meetingDate" required></div>
+            <div class="field"><label>Time</label><input type="time" id="meetingTime" required></div>
+            <div class="field"><label>Reminder</label>
+              <select id="meetingRemind">
+                <option value="5">5 min</option>
+                <option value="10" selected>10 min</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+              </select></div>
+          </div>
+          <button type="submit" class="btn-primary">💾 Save Meeting</button>
+        </form>
+        <div class="list-header"><h3>Upcoming Meetings</h3></div>
+        <div id="meetingList" class="item-list"><p class="empty">No meetings scheduled.</p></div>
+      </section>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <h2 class="view-title">✅ Task Management</h2>
+      <section class="card glass">
+        <form id="taskForm" class="form">
+          <div class="form-row"><div class="field full"><label>Title</label>
+            <input type="text" id="taskTitle" placeholder="Finish report" required maxlength="150"></div></div>
+          <div class="form-row">
+            <div class="field"><label>Priority</label>
+              <select id="taskPriority">
+                <option value="high">🔴 High</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="low">🟢 Low</option>
+              </select></div>
+            <div class="field"><label>Deadline</label><input type="date" id="taskDeadline"></div>
+            <div class="field"><label>Estimate (min)</label>
+              <input type="number" id="taskEstimate" min="5" max="480" value="30"></div>
+          </div>
+          <div class="form-row"><div class="field full"><label>Description</label>
+            <input type="text" id="taskDesc" placeholder="Optional notes" maxlength="500"></div></div>
+          <button type="submit" class="btn-primary">➕ Add Task</button>
+        </form>
+        <div class="list-header"><h3>All Tasks</h3></div>
+        <div id="taskList" class="item-list"><p class="empty">No tasks yet.</p></div>
+      </section>
+    </section>
+
+    <!-- AI PLANNER -->
+    <section class="view" id="view-planner">
+      <h2 class="view-title">🤖 AI Daily Planner</h2>
+      <section class="card glass">
+        <p class="muted">Uses Gemini API (if configured) or built-in heuristic planner.</p>
+        <form id="aiPlanForm" class="form">
+          <div class="form-row">
+            <div class="field"><label>Start</label><input type="time" id="planStart" value="09:00"></div>
+            <div class="field"><label>End</label><input type="time" id="planEnd" value="18:00"></div>
+            <button type="submit" class="btn-primary">✨ Generate Plan</button>
+          </div>
+        </form>
+        <div id="aiPlanResult" class="plan-list"><p class="empty">No plan yet.</p></div>
+      </section>
+    </section>
+
+    <!-- POMODORO -->
+    <section class="view" id="view-pomodoro">
+      <h2 class="view-title">🍅 Pomodoro Timer</h2>
+      <section class="card glass pomo-card">
+        <div class="pomo-mode-tabs">
+          <button class="pill-btn pomo-tab active" data-mode="work">Work 25m</button>
+          <button class="pill-btn pomo-tab" data-mode="short_break">Short 5m</button>
+          <button class="pill-btn pomo-tab" data-mode="long_break">Long 15m</button>
+        </div>
+        <div id="pomoDisplay" class="pomo-display">25:00</div>
+        <div class="pomo-controls">
+          <button id="pomoStartBtn" class="btn-primary">▶ Start</button>
+          <button id="pomoResetBtn" class="pill-btn">↺ Reset</button>
+        </div>
+        <div class="form-row" style="justify-content:center;margin-top:18px;">
+          <div class="field" style="max-width:120px;"><label>Work (m)</label>
+            <input type="number" id="pomoWorkMin" min="1" max="120" value="25"></div>
+          <div class="field" style="max-width:120px;"><label>Short (m)</label>
+            <input type="number" id="pomoShortMin" min="1" max="30" value="5"></div>
+          <div class="field" style="max-width:120px;"><label>Long (m)</label>
+            <input type="number" id="pomoLongMin" min="1" max="60" value="15"></div>
+        </div>
+        <div class="list-header"><h3>Recent Sessions</h3></div>
+        <div id="pomoHistory" class="item-list small"><p class="empty">None yet.</p></div>
+      </section>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <h2 class="view-title">📊 Productivity Analytics</h2>
+      <div class="kpi-grid">
+        <div class="kpi glass"><span class="kpi-label">Total Tasks</span><span class="kpi-value" id="anTotalTasks">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Completed</span><span class="kpi-value" id="anDone">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Pending</span><span class="kpi-value" id="anPending">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Done Today</span><span class="kpi-value" id="anToday">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Done This Week</span><span class="kpi-value" id="anWeek">0</span></div>
+        <div class="kpi glass"><span class="kpi-label">Focus Today (min)</span><span class="kpi-value" id="anFocusToday">0</span></div>
+      </div>
+      <section class="card glass"><h3>Last 7 Days</h3><div id="analyticsChart" class="chart"></div></section>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <h2 class="view-title">⚙️ Settings</h2>
+      <section class="card glass">
+        <form id="settingsForm" class="form">
+          <div class="form-row">
+            <div class="field"><label>Default Reminder (min)</label>
+              <select id="setDefaultReminder">
+                <option value="5">5</option><option value="10" selected>10</option>
+                <option value="15">15</option><option value="30">30</option>
+              </select></div>
+            <div class="field"><label>Clock Format</label>
+              <select id="setClockFormat">
+                <option value="24" selected>24-Hour</option><option value="12">12-Hour</option>
+              </select></div>
+            <div class="field"><label>Default Sound</label>
+              <select id="setDefaultSound">
+                <option value="beep">Beep</option><option value="classic">Classic</option>
+                <option value="digital">Digital</option><option value="chime">Chime</option>
+              </select></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Notifications</label>
+              <select id="setNotifications">
+                <option value="on" selected>Enabled</option>
+                <option value="off">Disabled</option>
+              </select></div>
+            <div class="field"><label>Default Alarm Volume</label>
+              <input type="range" id="setVolume" min="0" max="1" step="0.05" value="0.8"></div>
+          </div>
+          <button type="submit" class="btn-primary">💾 Save Settings</button>
+        </form>
+        <p class="hint">Google Calendar Sync: <span id="gcStatus" class="muted">checking...</span></p>
+      </section>
+    </section>
+
+  </main>
+</div>
+
+<div id="alarmPopup" class="alarm-popup hidden">
+  <div class="alarm-popup-card glass">
+    <div class="alarm-icon">⏰</div>
+    <h2 id="popupTitle">Alarm!</h2>
+    <p id="popupTime"></p>
+    <div class="alarm-popup-actions">
+      <button id="snoozeBtn" class="pill-btn">Snooze 5 min</button>
+      <button id="snooze10Btn" class="pill-btn">Snooze 10 min</button>
+      <button id="snooze15Btn" class="pill-btn">Snooze 15 min</button>
+      <button id="stopAlarmBtn" class="btn-primary">Stop</button>
+    </div>
+  </div>
+</div>
+
+<div id="notifPopup" class="notif-popup hidden">
+  <div class="notif-popup-card glass">
+    <div class="notif-icon" id="notifIcon">🔔</div>
+    <h3 id="notifTitle">Notification</h3>
+    <p id="notifBody"></p>
+    <div class="notif-actions" id="notifActions"></div>
+  </div>
+</div>
+
+<div id="fsOverlay" class="fs-overlay hidden">
+  <button id="fsExitBtn" class="fs-exit icon-btn">✕</button>
+  <div class="fs-content">
+    <div id="fsClock" class="fs-clock">00:00:00</div>
+    <div id="fsDate" class="fs-date">—</div>
+    <div id="fsGreeting" class="fs-greeting">Hello!</div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
